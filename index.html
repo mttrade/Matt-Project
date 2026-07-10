@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>餐廳叫號系統 - 語音版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .control-panel {
+            background: #f8f9fa;
+            padding: 30px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .queue-selector {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .queue-btn {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .queue-a { background: #4CAF50; }
+        .queue-b { background: #2196F3; }
+        .queue-c { background: #FF9800; }
+        
+        .queue-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .reset-btn {
+            background: #f44336;
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+        
+        .reset-btn:hover {
+            background: #d32f2f;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .voice-toggle {
+            margin-top: 20px;
+            text-align: center;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 10px;
+        }
+        
+        .voice-toggle label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+        
+        .voice-toggle input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .queues-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .queue-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+        }
+        
+        .queue-card.a { border-left-color: #4CAF50; }
+        .queue-card.b { border-left-color: #2196F3; }
+        .queue-card.c { border-left-color: #FF9800; }
+        
+        .queue-card h2 {
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .queue-card.a h2 { color: #4CAF50; }
+        .queue-card.b h2 { color: #2196F3; }
+        .queue-card.c h2 { color: #FF9800; }
+        
+        .queue-list {
+            list-style: none;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .queue-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .queue-number {
+            font-weight: bold;
+            font-size: 1.2em;
+            padding: 8px 15px;
+            border-radius: 5px;
+            color: white;
+        }
+        
+        .queue-a .queue-number { background: #4CAF50; }
+        .queue-b .queue-number { background: #2196F3; }
+        .queue-c .queue-number { background: #FF9800; }
+        
+        .call-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #9C27B0;
+            color: white;
+        }
+        
+        .call-btn:hover {
+            background: #7B1FA2;
+            transform: scale(1.05);
+        }
+        
+        .current-calling {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 30px;
+            border-radius: 15px;
+        }
+        
+        .current-calling h2 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+        
+        .calling-number {
+            font-size: 3em;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        .calling-text {
+            margin-top: 15px;
+            font-size: 1.2em;
+            opacity: 0.9;
+            min-height: 1.5em;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .stats {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .empty-queue {
+            text-align: center;
+            color: #999;
+            padding: 40px 20px;
+            font-style: italic;
+        }
+        
+        .volume-control {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .volume-control input[type="range"] {
+            width: 200px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ 餐廳叫號系統</h1>
+            <p>智能排隊管理系統 - 中英文語音叫號</p>
+        </div>
+        
+        <div class="control-panel">
+            <div class="queue-selector">
+                <button class="queue-btn queue-a" onclick="addCustomer('A')">
+                    👤 1-2人 (A隊)
+                </button>
+                <button class="queue-btn queue-b" onclick="addCustomer('B')">
+                    👨‍👩‍👧 3-5人 (B隊)
+                </button>
+                <button class="queue-btn queue-c" onclick="addCustomer('C')">
+                    👨‍👩‍👧‍👦 6人+ (C隊)
+                </button>
+                <button class="reset-btn" onclick="resetSystem()">
+                    🔄 重設系統
+                </button>
+            </div>
+            
+            <div class="voice-toggle">
+                <label>
+                    <input type="checkbox" id="voiceEnabled" checked>
+                    🔊 啟用語音叫號 (中英文)
+                </label>
+                <div class="volume-control">
+                    <span>🔈</span>
+                    <input type="range" id="volume" min="0" max="100" value="80">
+                    <span>🔊</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="current-calling">
+            <h2>📢 正在叫號</h2>
+            <div class="calling-number" id="callingNumber">-</div>
+            <div class="calling-text" id="callingText"></div>
+        </div>
+        
+        <div class="queues-display">
+            <div class="queue-card a">
+                <h2>🟢 A隊 (1-2人)</h2>
+                <p>號碼格式：A001 起 | 人數：<span id="countA">0</span></p>
+                <ul class="queue-list" id="queueA">
+                    <li class="empty-queue">暫無顧客排队</li>
+                </ul>
+            </div>
+            
+            <div class="queue-card b">
+                <h2>🔵 B隊 (3-5人)</h2>
+                <p>號碼格式：B001 起 | 人數：<span id="countB">0</span></p>
+                <ul class="queue-list" id="queueB">
+                    <li class="empty-queue">暫無顧客排队</li>
+                </ul>
+            </div>
+            
+            <div class="queue-card c">
+                <h2>🟠 C隊 (6人+)</h2>
+                <p>號碼格式：C001 起 | 人數：<span id="countC">0</span></p>
+                <ul class="queue-list" id="queueC">
+                    <li class="empty-queue">暫無顧客排队</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" id="totalCustomers">0</div>
+                <div>總顧客數</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalCalled">0</div>
+                <div>已叫號數</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="waitingCustomers">0</div>
+                <div>等候中</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const queues = {
+            A: { counter: 0, customers: [], prefix: 'A' },
+            B: { counter: 0, customers: [], prefix: 'B' },
+            C: { counter: 0, customers: [], prefix: 'C' }
+        };
+        
+        let calledCount = 0;
+        let isSpeaking = false;
+        
+        // 語音合成
+        function speakNumber(number) {
+            const voiceEnabled = document.getElementById('voiceEnabled').checked;
+            const volume = document.getElementById('volume').value / 100;
+            
+            if (!voiceEnabled || isSpeaking) return;
+            
+            isSpeaking = true;
+            
+            const queueType = number.charAt(0);
+            const queueNum = number.substring(1);
+            
+            const chineseText = `${queueType}${queueNum}號`;
+            const englishText = `${queueType} ${queueNum}`;
+            
+            document.getElementById('callingText').textContent = 
+                `${chineseText} | ${englishText}`;
+            
+            const utteranceChinese = new SpeechSynthesisUtterance(chineseText);
+            utteranceChinese.lang = 'zh-HK';
+            utteranceChinese.volume = volume;
+            utteranceChinese.rate = 0.9;
+            
+            const utteranceEnglish = new SpeechSynthesisUtterance(englishText);
+            utteranceEnglish.lang = 'en-US';
+            utteranceEnglish.volume = volume;
+            utteranceEnglish.rate = 0.9;
+            
+            playDingSound();
+            
+            utteranceChinese.onend = function() {
+                setTimeout(() => {
+                    speechSynthesis.speak(utteranceEnglish);
+                }, 500);
+            };
+            
+            utteranceEnglish.onend = function() {
+                isSpeaking = false;
+            };
+            
+            speechSynthesis.speak(utteranceChinese);
+        }
+        
+        function playDingSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 880;
+            oscillator.type = 'sine';
+            gainNode.gain.value = 0.3;
+            
+            oscillator.start();
+            setTimeout(() => {
+                oscillator.frequency.value = 1100;
+            }, 150);
+            setTimeout(() => oscillator.stop(), 300);
+        }
+        
+        function generateNumber(queueType) {
+            const queue = queues[queueType];
+            queue.counter++;
+            return queue.prefix + String(queue.counter).padStart(3, '0');
+        }
+        
+        function addCustomer(queueType) {
+            const number = generateNumber(queueType);
+            const timestamp = new Date().toLocaleTimeString('zh-HK', { 
+                hour: '2-digit', minute: '2-digit' 
+            });
+            
+            queues[queueType].customers.push({
+                number: number,
+                time: timestamp
+            });
+            
+            renderQueue(queueType);
+            updateStats();
+        }
+        
+        function renderQueue(queueType) {
+            const queue = queues[queueType];
+            const queueElement = document.getElementById('queue' + queueType);
+            const countElement = document.getElementById('count' + queueType);
+            
+            countElement.textContent = queue.customers.length;
+            
+            if (queue.customers.length === 0) {
+                queueElement.innerHTML = '<li class="empty-queue">暫無顧客排队</li>';
+                return;
+            }
+            
+            queueElement.innerHTML = queue.customers.map((customer, index) => `
+                <li class="queue-item">
+                    <div>
+                        <span class="queue-number">${customer.number}</span>
+                        <span style="margin-left: 15px; color: #666;">
+                            ${customer.time}
+                        </span>
+                    </div>
+                    <button class="call-btn" onclick="callNumber('${queueType}', ${index})">
+                        叫號
+                    </button>
+                </li>
+            `).join('');
+        }
+        
+        function callNumber(queueType, index) {
+            const queue = queues[queueType];
+            const customer = queue.customers[index];
+            
+            document.getElementById('callingNumber').textContent = customer.number;
+            
+            speakNumber(customer.number);
+            
+            queue.customers.splice(index, 1);
+            calledCount++;
+            
+            renderQueue(queueType);
+            updateStats();
+        }
+        
+        // 重設系統
+        function resetSystem() {
+            if (confirm('確定要重設系統嗎？所有排隊資料將會被清除！')) {
+                // 重設隊列數據
+                queues.A = { counter: 0, customers: [], prefix: 'A' };
+                queues.B = { counter: 0, customers: [], prefix: 'B' };
+                queues.C = { counter: 0, customers: [], prefix: 'C' };
+                
+                // 重設叫號計數
+                calledCount = 0;
+                
+                // 重設顯示
+                document.getElementById('callingNumber').textContent = '-';
+                document.getElementById('callingText').textContent = '';
+                
+                // 重新渲染所有隊列
+                renderQueue('A');
+                renderQueue('B');
+                renderQueue('C');
+                
+                // 更新統計
+                updateStats();
+            }
+        }
+        
+        function updateStats() {
+            const total = queues.A.customers.length + 
+                         queues.B.customers.length + 
+                         queues.C.customers.length;
+            
+            document.getElementById('totalCustomers').textContent = 
+                queues.A.counter + queues.B.counter + queues.C.counter;
+            document.getElementById('totalCalled').textContent = calledCount;
+            document.getElementById('waitingCustomers').textContent = total;
+        }
+        
+        updateStats();
+    </script>
+</body>
+</html>
