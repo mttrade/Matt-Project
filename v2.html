@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>餐廳叫號系統</title>
+<style>
+  :root{
+    --bg:#f6f7fb;
+    --card:#fff;
+    --ink:#1f2937;
+    --muted:#6b7280;
+    --line:#d1d5db;
+    --accent:#2563eb;
+    --danger:#dc2626;
+    --ok:#16a34a;
+    --warn:#f59e0b;
+    --green:#059669;
+  }
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans TC',sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+  }
+  .wrap{
+    max-width:1200px;
+    margin:0 auto;
+    padding:24px;
+  }
+  h1{
+    margin:0 0 16px;
+    font-size:28px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:16px;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    box-shadow:0 4px 18px rgba(0,0,0,.04);
+  }
+  .qtitle{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-weight:700;
+    font-size:20px;
+    margin-bottom:12px;
+  }
+  .tag{
+    font-size:13px;
+    color:#fff;
+    background:var(--accent);
+    padding:4px 10px;
+    border-radius:999px;
+  }
+  .now{
+    font-size:44px;
+    font-weight:800;
+    letter-spacing:1px;
+    margin:8px 0 4px;
+  }
+  .next{
+    font-size:18px;
+    color:var(--muted);
+  }
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-top:14px;
+  }
+  button,select{
+    border:none;
+    border-radius:12px;
+    padding:12px 16px;
+    font-size:15px;
+    font-weight:700;
+  }
+  button{
+    cursor:pointer;
+  }
+  .ticket{background:var(--green);color:#fff;}
+  .call{background:var(--accent);color:#fff;}
+  .repeat{background:#e5e7eb;color:#111827;}
+  .reset{background:var(--danger);color:#fff;}
+  .voice{background:var(--warn);color:#111827;}
+  .panel{
+    margin-top:16px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+  }
+  .footer{
+    margin-top:10px;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+  }
+  .status{
+    margin-top:10px;
+    font-weight:700;
+    color:var(--ok);
+    min-height:1.2em;
+  }
+  .row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  .label{
+    font-size:14px;
+    color:var(--muted);
+    font-weight:700;
+  }
+  .voice-select{
+    min-width:280px;
+    border:1px solid var(--line);
+    background:#fff;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>餐廳叫號系統</h1>
+
+  <div class="panel" style="margin-bottom:16px;">
+    <div class="row">
+      <span class="label">語音模式：</span>
+      <button class="voice" onclick="toggleVoice()">切換語音開關</button>
+      <span class="small" id="voiceState">語音已開啟</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="qtitle">A隊 <span class="tag">1–2人</span></div>
+      <div class="small">現在叫號</div>
+      <div class="now" id="nowA">A000</div>
+      <div class="small">下一張票</div>
+      <div class="next" id="nextA">A001</div>
+      <div class="controls">
+        <button class="ticket" onclick="takeTicket('A')">A隊取票</button>
+        <button class="call" onclick="callNext('A')">叫下一張</button>
+        <button class="repeat" onclick="repeatLast('A')">重覆上一次叫號</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="qtitle">B隊 <span class="tag">3–5人</span></div>
+      <div class="small">現在叫號</div>
+      <div class="now" id="nowB">B000</div>
+      <div class="small">下一張票</div>
+      <div class="next" id="nextB">B001</div>
+      <div class="controls">
+        <button class="ticket" onclick="takeTicket('B')">B隊取票</button>
+        <button class="call" onclick="callNext('B')">叫下一張</button>
+        <button class="repeat" onclick="repeatLast('B')">重覆上一次叫號</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="qtitle">C隊 <span class="tag">6人以上</span></div>
+      <div class="small">現在叫號</div>
+      <div class="now" id="nowC">C000</div>
+      <div class="small">下一張票</div>
+      <div class="next" id="nextC">C001</div>
+      <div class="controls">
+        <button class="ticket" onclick="takeTicket('C')">C隊取票</button>
+        <button class="call" onclick="callNext('C')">叫下一張</button>
+        <button class="repeat" onclick="repeatLast('C')">重覆上一次叫號</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="controls">
+      <button class="reset" onclick="resetAll()">重新設定</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="footer">
+      當 current 等於 next 時，叫下一張不會有反應。只有有新號碼可叫時才會更新 current 並播語音。[web:34][web:12][web:6]
+    </div>
+  </div>
+</div>
+
+<script>
+  const state = {
+    A: { current: 'A000', next: 1 },
+    B: { current: 'B000', next: 1 },
+    C: { current: 'C000', next: 1 }
+  };
+
+  let voiceEnabled = true;
+  let voices = [];
+  let zhVoiceName = '';
+  let enVoiceName = '';
+
+  function formatNo(prefix, n){
+    return prefix + String(n).padStart(3, '0');
+  }
+
+  function parseNo(no){
+    return { prefix: no.charAt(0), num: parseInt(no.slice(1), 10) };
+  }
+
+  function nextFromCurrent(no){
+    const p = parseNo(no);
+    return formatNo(p.prefix, p.num + 1);
+  }
+
+  function render(q){
+    document.getElementById('now' + q).textContent = state[q].current;
+    document.getElementById('next' + q).textContent = formatNo(q, state[q].next);
+  }
+
+  function setStatus(msg){
+    document.getElementById('status').textContent = msg;
+  }
+
+  function updateVoiceState(){
+    document.getElementById('voiceState').textContent = voiceEnabled ? '語音已開啟' : '語音已關閉';
+  }
+
+  function toggleVoice(){
+    voiceEnabled = !voiceEnabled;
+    updateVoiceState();
+    setStatus(voiceEnabled ? '語音已開啟。' : '語音已關閉。');
+  }
+
+  function loadVoices(){
+    if (!('speechSynthesis' in window)) {
+      setStatus('此瀏覽器不支援語音合成。');
+      return;
+    }
+    voices = window.speechSynthesis.getVoices();
+    const zhSelect = document.getElementById('zhVoice');
+    const enSelect = document.getElementById('enVoice');
+    zhSelect.innerHTML = '';
+    enSelect.innerHTML = '';
+
+    const zhCandidates = voices.filter(v => /^zh/i.test(v.lang) || /Chinese|粵語|廣東|Cantonese|Mandarin/i.test(v.name));
+    const enCandidates = voices.filter(v => /^en/i.test(v.lang));
+    const zhList = zhCandidates.length ? zhCandidates : voices;
+    const enList = enCandidates.length ? enCandidates : voices;
+
+    zhList.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.name;
+      opt.textContent = `${v.name} (${v.lang})`;
+      zhSelect.appendChild(opt);
+    });
+
+    enList.forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v.name;
+      opt.textContent = `${v.name} (${v.lang})`;
+      enSelect.appendChild(opt);
+    });
+
+    zhVoiceName = zhSelect.value || '';
+    enVoiceName = enSelect.value || '';
+    zhSelect.onchange = () => zhVoiceName = zhSelect.value;
+    enSelect.onchange = () => enVoiceName = enSelect.value;
+  }
+
+  function chooseVoiceByName(name){
+    return voices.find(v => v.name === name) || null;
+  }
+
+  function speakText(text, lang, voiceName){
+    if (!('speechSynthesis' in window)) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    u.rate = 0.95;
+    u.pitch = 1;
+    u.volume = 1;
+    const voice = chooseVoiceByName(voiceName);
+    if (voice) u.voice = voice;
+    window.speechSynthesis.speak(u);
+  }
+
+  function speakCall(queueName, ticketNo){
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    speakText(`${ticketNo}`, 'zh-HK', zhVoiceName);
+    setTimeout(() => speakText(`${ticketNo}`, 'en-US', enVoiceName), 1400);
+  }
+
+  function takeTicket(q){
+    const issued = formatNo(q, state[q].next);
+    state[q].next += 1;
+    render(q);
+    setStatus(q + '隊已取票：' + issued);
+  }
+
+  function callNext(q){
+    if (state[q].current === formatNo(q, state[q].next)) {
+      setStatus(q + '隊目前沒有新號碼可叫。');
+      return;
+    }
+    state[q].current = nextFromCurrent(state[q].current);
+    render(q);
+    setStatus(q + '隊已叫號：' + state[q].current);
+    speakCall(q, state[q].current);
+  }
+
+  function repeatLast(q){
+    speakCall(q, state[q].current);
+    setStatus(q + '隊重覆上一次叫號：' + state[q].current);
+  }
+
+  function resetAll(){
+    ['A','B','C'].forEach(q => {
+      state[q].current = q + '000';
+      state[q].next = 1;
+      render(q);
+    });
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setStatus('已重新設定。');
+  }
+
+  ['A','B','C'].forEach(render);
+  updateVoiceState();
+
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  } else {
+    setStatus('此瀏覽器不支援語音合成。');
+  }
+</script>
+</body>
+</html>
